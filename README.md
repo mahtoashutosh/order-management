@@ -311,10 +311,31 @@ source of truth while giving consumers a more stable event contract.
 
 #### Shared cache instead of full local replicas
 
-A shared cache such as Redis/ElastiCache can make state available to all API
-tasks without broadcasting the full event stream to every replica. It adds a
-network hop to price reads and requires careful atomic updates and cache
-recovery; benchmark it against the latency target before choosing it.
+A shared cache such as Redis/ElastiCache can make pricing state available to
+every Pricing Calculator task without broadcasting the full event stream to
+each replica. It adds a network hop to price reads and requires careful atomic
+updates and cache recovery; benchmark it against the latency target before
+choosing it.
+
+### Future work
+
+- **Choose a language for the latency-sensitive pricing path.** Benchmark Rust
+  and C++ for predictable latency and memory control. Java is also worth
+  considering if the team has strong Java experience and can tune the runtime
+  for the latency target.
+- **Evaluate ElastiCache for shared pricing data.** A distributed cache could
+  reduce each Pricing Calculator task's memory footprint and simplify startup
+  hydration. It adds a network hop and a shared dependency, so evaluate its
+  latency, availability, consistency, and recovery behavior.
+- **Consider AWS PrivateLink for private service access.** If calling
+  applications run in AWS, an NLB-backed endpoint service and interface VPC
+  endpoint can provide private connectivity without exposing the service
+  publicly. Account for the additional setup, cost, and regional constraints.
+- **Use a globally unique order ID generator.** Consider a PostgreSQL sequence
+  or Redis `INCR`. A PostgreSQL sequence fits naturally with the database
+  source of truth and works across Order Manager instances; IDs may have gaps.
+  Redis `INCR` requires careful durability and failover design to avoid
+  reusing IDs.
 
 ### Requirement mapping
 
