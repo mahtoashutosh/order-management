@@ -26,7 +26,7 @@ orders are not persisted, and all state is lost when the process stops.
 
 ### Run locally
 
-Requires Python 3.10 or later.
+Requires Python 3.14.10 or later. Tested with Python 3.14.10
 
 From the project directory, create and activate a virtual environment:
 
